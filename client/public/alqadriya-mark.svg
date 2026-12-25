@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
+  <title id="title">AL-JAMEATUL QADRIYA mark</title>
+  <desc id="desc">An emerald and gold arched mark with the Arabic letter qaf.</desc>
+  <rect width="256" height="256" rx="44" fill="#0d5742"/>
+  <path d="M49 198V112C49 60 86 30 128 30s79 30 79 82v86" fill="none" stroke="#d3ad52" stroke-width="11" stroke-linecap="round"/>
+  <path d="M72 198V116c0-34 25-58 56-58s56 24 56 58v82" fill="none" stroke="#f7f1e5" stroke-width="4" opacity=".8"/>
+  <text x="128" y="169" fill="#f7f1e5" font-size="105" font-family="serif" text-anchor="middle">ق</text>
+</svg>
