@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-27 — Placeholder canonical fallback fixed
+- Cause: on slow/cold hits the SEO fallback read the origin from DB settings → PUBLIC_SITE_URL env → real domain; the live env still held the template placeholder (your-real-domain.example) and publicOrigin() accepted any https URL, so cold hits served a placeholder canonical/og:url. Warm hits were always correct. Plausible reason the homepage lagged in indexing while /events got in.
+- Fix: publicOrigin() rejects .example / your-real-domain hosts, so the real domain always wins. Two regression tests added (15 total). Verified live: first-hit and warm canonical both https://aljameatulqadriya.com/, robots/sitemap correct. Design untouched.
+- Repo published 2026-12-26: github.com/anas-ike/al-jameatul-qadriya (public, full source + README, no .env).
+
 ## 2026-12-26 — Safe dependency updates + CSP + security.txt
 - npm update within declared semver ranges: 189 packages changed, lockfile-only (package.json untouched); tsc clean, 13 tests pass. Majors deliberately skipped (Express 5, Vite 8, TS 7…); drizzle stays 0.44.x (0.45 outside range). Panel reinstall is disabled (skip-install-script) — deploy path is restart: startup runs INSTALL_CMD (npm install + migrate + build). Verified live home/donate/quran 200.
 - Pentestnet report (scanned 2026-12-25 22:34 UTC, during the update restart — most "missing header" findings were scan artifacts; X-Frame-Options/HSTS/nosniff/Referrer/Permissions were already live, robots.txt 200). Real gaps fixed: Content-Security-Policy added (tuned to Google Fonts, ImageKit, Quran audio CDN, YouTube-nocookie; production only) and /.well-known/security.txt added. CDP-verified zero CSP violations on home/donate/quran/gallery/admin-login, images loading. Remaining: nginx Server version header (host-level).

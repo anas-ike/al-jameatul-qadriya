@@ -36,4 +36,25 @@ describe("CMS-aware SEO documents", () => {
     expect(output.html).toContain("&quot; description");
     expect(publicRobots(cmsData)).toContain("Sitemap: https://example.org/sitemap.xml");
   });
+
+  it("never serves a placeholder canonical origin", () => {
+    const placeholder = { content: [{ key: "seo.settings", titleEn: null, bodyEn: null, data: JSON.stringify({ canonicalUrl: "https://your-real-domain.example" }) }] };
+    const output = renderSeoDocument(template, "/", placeholder);
+    expect(output.html).toContain('rel="canonical" href="https://aljameatulqadriya.com/"');
+    expect(output.html).not.toContain("your-real-domain.example");
+  });
+
+  it("cold fallback with placeholder PUBLIC_SITE_URL still uses the real domain", () => {
+    const previous = process.env.PUBLIC_SITE_URL;
+    process.env.PUBLIC_SITE_URL = "https://your-real-domain.example";
+    try {
+      const output = renderSeoDocument(template, "/", { content: [] });
+      expect(output.html).toContain('rel="canonical" href="https://aljameatulqadriya.com/"');
+      expect(output.html).not.toContain("your-real-domain.example");
+      expect(publicRobots({ content: [] })).toContain("Sitemap: https://aljameatulqadriya.com/sitemap.xml");
+    } finally {
+      if (previous === undefined) delete process.env.PUBLIC_SITE_URL;
+      else process.env.PUBLIC_SITE_URL = previous;
+    }
+  });
 });

@@ -71,7 +71,15 @@ function parseData(value: string | null) { try { return value ? JSON.parse(value
 type SeoSettings = { canonicalUrl?: string; robots?: string; ogImage?: string; pages?: Record<string, { title?: string; description?: string }> };
 function publicOrigin(value: unknown) {
   if (typeof value !== "string" || !value) return null;
-  try { const url = new URL(value); return url.protocol === "https:" ? url.origin : null; } catch { return null; }
+  try {
+    const url = new URL(value);
+    if (url.protocol !== "https:") return null;
+    // Reject placeholder hosts (e.g. your-real-domain.example from the
+    // .env template): a crawler on a cold hit must never be told the
+    // canonical page lives on a placeholder domain.
+    if (url.hostname.endsWith(".example") || url.hostname.includes("your-real-domain")) return null;
+    return url.origin;
+  } catch { return null; }
 }
 export function getSeoSettings(data: PublicData) {
   const settings = parseData(block(data, "seo.settings")?.data ?? null) as SeoSettings;
